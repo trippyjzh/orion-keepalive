@@ -1,0 +1,18 @@
+name: Keep Service Awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        env:
+          KEEPALIVE_URL: ${{ secrets.KEEPALIVE_URL }}
+        run: |
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 "$KEEPALIVE_URL")
+          echo "Health check completed (HTTP $code)"
+          test "$code" = "200"
